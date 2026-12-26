@@ -111,3 +111,17 @@ export function mensagemStatus(
     taxa: String(taxa),
   });
 }
+
+export function mensagemStatusRecesso(
+  isoWeek: string,
+  postaram: Array<{ nomeCanal: string; nivel: string }>,
+): string {
+  const { inicio, fim } = formatWeekRange(isoWeek);
+  const prefixes = Object.keys(appConfig.prefixos);
+  const linhas = postaram.length
+    ? postaram
+        .map((r) => `- ${displayNameFromChannel(r.nomeCanal, prefixes)} (${labelDoNivel(r.nivel)})`)
+        .join("\n")
+    : mensagens.get("cmd_status_postaram_vazio");
+  return mensagens.get("cmd_status_recesso", { inicio, fim, linhas_postaram: linhas });
+}

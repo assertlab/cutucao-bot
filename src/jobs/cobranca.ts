@@ -1,7 +1,7 @@
 import { Client } from "discord.js";
 import { appConfig } from "../config/appConfig";
 import { config } from "../config";
-import { checkinRepo } from "../repositories";
+import { checkinRepo, recessoRepo } from "../repositories";
 import { listarCanaisOrientacao } from "../utils/canais";
 import {
   LinhaResumo,
@@ -10,6 +10,7 @@ import {
 } from "../utils/formatters";
 import { log, maskChannelName, maskId } from "../utils/log";
 import { CircuitBreaker, forEachComRateLimit } from "../utils/rateLimit";
+import { hojeIso } from "../utils/recesso";
 import { currentIsoWeek } from "../utils/semana";
 
 const breaker = new CircuitBreaker("cobranca");
@@ -29,6 +30,11 @@ export async function jobCobranca(client: Client<true>): Promise<void> {
 
   const canais = listarCanaisOrientacao(guild);
   const semana = currentIsoWeek(config.timezone);
+  const semanasIsentas = recessoRepo.semanasIsentas(hojeIso(config.timezone));
+  if (semanasIsentas.has(semana)) {
+    log.info("Job cobranca suspenso: semana de recesso.");
+    return;
+  }
 
   for (const { canal, nivel } of canais) {
     checkinRepo.registrarLembrete({ canalId: canal.id, nomeCanal: canal.name, nivel, semana });
@@ -61,7 +67,11 @@ export async function jobCobranca(client: Client<true>): Promise<void> {
 
   const inativos: LinhaResumo[] = [];
   for (const { canal, nivel } of alvos) {
-    const semanas = checkinRepo.semanasConsecutivasSemCheckin(canal.id, semana);
+    const semanas = checkinRepo.semanasConsecutivasSemCheckin(
+        canal.id,
+        semana,
+        semanasIsentas,
+      );
     if (semanas >= appConfig.escalacao.semanas_para_cobranca_dm) {
       inativos.push({
         nomeCanal: canal.name,

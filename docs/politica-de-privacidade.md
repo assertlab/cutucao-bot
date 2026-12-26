@@ -26,6 +26,7 @@ O cutuCÃO segue o princípio da **minimização de dados**. O banco de dados ar
 | Nível da orientação | `phd`, `msc`, `bsc` | Agrupar o relatório |
 | Semana | `2026-W45` | Organizar o histórico |
 | Se houve check-in e quando | `sim`, `2026-11-04` | Acompanhar a regularidade da orientação |
+| Avisos de recesso enviados a cada canal | `enviado` | Não repetir o aviso (apagado mais de 7 dias após o fim do recesso) |
 | Semanas consecutivas sem check-in | `2` | Decidir quando avisar o orientador |
 
 O nome do canal normalmente identifica o orientando. Por isso, junto com as datas de check-in, **é dado pessoal** e é tratado como tal.

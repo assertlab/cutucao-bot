@@ -2,8 +2,9 @@ import { ChannelType, MessageFlags, SlashCommandBuilder } from "discord.js";
 import { appConfig } from "../config/appConfig";
 import { config } from "../config";
 import { mensagens } from "../mensagens";
-import { checkinRepo } from "../repositories";
+import { checkinRepo, recessoRepo } from "../repositories";
 import { isCanalOrientacao } from "../utils/canais";
+import { hojeIso } from "../utils/recesso";
 import { currentIsoWeek, formatWeekRange, isoWeekOffset } from "../utils/semana";
 import { displayNameFromChannel } from "../utils/validacao";
 import { SlashCommand } from "./types";
@@ -50,10 +51,15 @@ export const resumoCommand: SlashCommand = {
     const historico = checkinRepo.listarHistoricoCanal(canal.id);
     const porSemana = new Map(historico.map((r) => [r.semana, r.checkinRealizado]));
 
+    const isentas = recessoRepo.semanasIsentas(hojeIso(config.timezone));
+
     const nomeLegivel = displayNameFromChannel(canal.name, Object.keys(appConfig.prefixos));
     const linhas = semanas.map((semana) => {
       const { inicio, fim } = formatWeekRange(semana);
       const flag = porSemana.get(semana);
+      if (flag !== 1 && isentas.has(semana)) {
+        return `🏖️ **${inicio}–${fim}** — recesso`;
+      }
       const icone = flag === 1 ? "✅" : flag === 0 ? "❌" : "—";
       const label =
         flag === undefined ? "sem dados" : flag === 1 ? "check-in realizado" : "não postou";

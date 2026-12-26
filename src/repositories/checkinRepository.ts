@@ -39,7 +39,11 @@ export interface ICheckinRepository {
     dataCheckin: Date;
   }): { novo: boolean };
   listarStatusSemana(semana: string): CheckinRow[];
-  semanasConsecutivasSemCheckin(canalId: string, semanaAtual: string): number;
+  semanasConsecutivasSemCheckin(
+    canalId: string,
+    semanaAtual: string,
+    semanasIsentas?: ReadonlySet<string>,
+  ): number;
   listarHistoricoCanal(
     canalId: string,
   ): Array<{ semana: string; checkinRealizado: 0 | 1 }>;
@@ -204,6 +208,7 @@ export class SQLiteCheckinRepository implements ICheckinRepository {
   semanasConsecutivasSemCheckin(
     canalId: string,
     semanaAtual: string,
+    semanasIsentas: ReadonlySet<string> = new Set(),
   ): number {
     const linhas = this.stmts.historicoCanal.all(canalId) as Array<{
       semana: string;
@@ -216,8 +221,12 @@ export class SQLiteCheckinRepository implements ICheckinRepository {
     let cursor = semanaAtual;
     for (let i = 0; i < 52; i++) {
       const flag = porSemana.get(cursor);
-      if (flag === undefined || flag === 1) break;
-      contador++;
+      if (flag === 1) break;
+      // Semana de recesso não conta como falta nem zera a contagem.
+      if (!semanasIsentas.has(cursor)) {
+        if (flag === undefined) break;
+        contador++;
+      }
       cursor = isoWeekOffset(cursor, -1);
     }
     return contador;

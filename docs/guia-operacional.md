@@ -144,6 +144,25 @@ O bot rastreia semanas consecutivas sem check-in:
 
 O bot nunca pune ou restringe o aluno — ele apenas torna a inatividade visível.
 
+### 3.4. Recesso
+
+O comando `/recesso` (só para o orientador) pausa a cobrança de check-ins por um período:
+
+| Comando | O que faz |
+| ------- | --------- |
+| `/recesso iniciar inicio:21/12/2026 fim:03/01/2027` | Inicia ou agenda um recesso. As duas datas fazem parte do recesso; o limite é de 180 dias. |
+| `/recesso status` | Mostra o recesso atual e os agendados, com seus números. |
+| `/recesso encerrar` | Encerra hoje o recesso em andamento. |
+| `/recesso cancelar` | Cancela um recesso que ainda não começou. Se houver mais de um, informe o `id`. |
+
+**Avisos:** todos os canais de orientação recebem uma mensagem no primeiro dia e outra no dia seguinte ao fim, a partir das 08:00. Ao iniciar um recesso que começa hoje, ou ao encerrar antes do prazo, os avisos saem na hora. São até 20 mensagens por ciclo de 10 minutos; os canais restantes ficam para o ciclo seguinte. Se o bot estiver fora do ar, o aviso sai quando ele voltar (o de fim, em até 7 dias). Só recebe o aviso de fim quem recebeu o de início.
+
+**Semanas parciais:** lembrete, cobrança e resumo ficam suspensos em toda semana que tenha algum dia de recesso. Se o recesso termina numa quinta, a cobrança volta na segunda seguinte. Se começa numa quarta, o lembrete da segunda anterior sai normalmente.
+
+**Contagem de inatividade:** semanas de recesso não contam como falta e também não zeram a contagem. Quem estava há 2 semanas sem check-in continua com 2 na volta. Um check-in espontâneo durante o recesso é registrado e zera a contagem.
+
+**Consultas:** `/status` e `/resumo` indicam as semanas de recesso, que ficam fora da taxa de adesão do `/exportar`.
+
 ---
 
 ## 4. config.json — configuração por arquivo
@@ -293,6 +312,11 @@ O bot usa SQLite com WAL mode. O banco é criado automaticamente na primeira exe
 
 **Índices:** `(semana, canalId)` para consultas rápidas por semana.
 
+### Tabelas de recesso
+
+- `recessos`: datas de início, fim e encerramento antecipado de cada recesso.
+- `recesso_avisos`: quais canais (por ID) já receberam cada aviso. É apagada automaticamente mais de 7 dias após o fim do recesso.
+
 **Retenção:** O histórico é mantido até ser removido manualmente. O campo `visualizacao.meses_resumo_padrao` em `config.json` só controla a visualização, não apaga dados. Veja [Retenção e dados pessoais (LGPD)](#retenção-e-dados-pessoais-lgpd).
 
 **O que NÃO é armazenado:** conteúdo de mensagens, IDs de usuários dos alunos, e-mails ou qualquer outro dado além do nome do canal.
@@ -421,6 +445,7 @@ Exporta registros em JSON. O arquivo é entregue **por DM ao orientador** (não 
       "label": "Mestrado",
       "semana": "2026-W17",
       "checkin_realizado": true,
+      "recesso": false,
       "data_checkin": "2026-04-21T10:30:00.000Z",
       "semanas_consecutivas_sem_checkin": 0
     }
@@ -428,6 +453,7 @@ Exporta registros em JSON. O arquivo é entregue **por DM ao orientador** (não 
   "resumo": {
     "total_registros": 48,
     "total_checkins_realizados": 35,
+    "total_registros_em_recesso": 0,
     "taxa_adesao": "72.9%"
   }
 }

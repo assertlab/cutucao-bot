@@ -15,6 +15,7 @@ export interface RegistroExportado {
   label: string;
   semana: string;
   checkin_realizado: boolean;
+  recesso: boolean;
   data_checkin: string | null;
   semanas_consecutivas_sem_checkin: number;
 }
@@ -30,6 +31,7 @@ export interface JsonExportado {
   resumo: {
     total_registros: number;
     total_checkins_realizados: number;
+    total_registros_em_recesso: number;
     taxa_adesao: string;
   };
 }
@@ -50,6 +52,7 @@ export interface MontarExportacaoOpts {
   rows: CheckinRow[];
   repo: ICheckinRepository;
   timezone: string;
+  semanasIsentas?: ReadonlySet<string>;
   agora?: Date;
 }
 
@@ -57,12 +60,14 @@ export function montarExportacao(opts: MontarExportacaoOpts): JsonExportado {
   const agora = opts.agora ?? new Date();
   const semanaAtual = currentIsoWeek(opts.timezone, agora);
 
+  const semanasIsentas = opts.semanasIsentas ?? new Set<string>();
+
   const canalIds = Array.from(new Set(opts.rows.map((r) => r.canalId)));
   const consecutivasPorCanal = new Map<string, number>();
   for (const canalId of canalIds) {
     consecutivasPorCanal.set(
       canalId,
-      opts.repo.semanasConsecutivasSemCheckin(canalId, semanaAtual),
+      opts.repo.semanasConsecutivasSemCheckin(canalId, semanaAtual, semanasIsentas),
     );
   }
 
@@ -72,16 +77,20 @@ export function montarExportacao(opts: MontarExportacaoOpts): JsonExportado {
     label: labelDoNivel(r.nivel),
     semana: r.semana,
     checkin_realizado: r.checkinRealizado === 1,
+    recesso: semanasIsentas.has(r.semana),
     data_checkin: r.dataCheckin,
     semanas_consecutivas_sem_checkin:
       consecutivasPorCanal.get(r.canalId) ?? 0,
   }));
 
   const realizados = registros.filter((r) => r.checkin_realizado).length;
+  // Semanas de recesso ficam fora da taxa de adesão.
+  const cobrados = registros.filter((r) => !r.recesso);
+  const cobradosRealizados = cobrados.filter((r) => r.checkin_realizado).length;
   const taxa =
-    registros.length === 0
+    cobrados.length === 0
       ? "0.0%"
-      : `${((realizados / registros.length) * 100).toFixed(1)}%`;
+      : `${((cobradosRealizados / cobrados.length) * 100).toFixed(1)}%`;
 
   return {
     exportacao: {
@@ -94,6 +103,7 @@ export function montarExportacao(opts: MontarExportacaoOpts): JsonExportado {
     resumo: {
       total_registros: registros.length,
       total_checkins_realizados: realizados,
+      total_registros_em_recesso: registros.length - cobrados.length,
       taxa_adesao: taxa,
     },
   };

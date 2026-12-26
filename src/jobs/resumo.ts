@@ -1,10 +1,11 @@
 import { Client } from "discord.js";
 import { config } from "../config";
-import { checkinRepo } from "../repositories";
+import { checkinRepo, recessoRepo } from "../repositories";
 import { listarCanaisOrientacao } from "../utils/canais";
 import { LinhaResumo, mensagemResumoSemanal } from "../utils/formatters";
 import { log, maskId } from "../utils/log";
 import { CircuitBreaker } from "../utils/rateLimit";
+import { hojeIso } from "../utils/recesso";
 import { currentIsoWeek } from "../utils/semana";
 
 const breaker = new CircuitBreaker("resumo");
@@ -24,6 +25,11 @@ export async function jobResumo(client: Client<true>): Promise<void> {
 
   const canais = listarCanaisOrientacao(guild);
   const semana = currentIsoWeek(config.timezone);
+  const semanasIsentas = recessoRepo.semanasIsentas(hojeIso(config.timezone));
+  if (semanasIsentas.has(semana)) {
+    log.info("Job resumo suspenso: semana de recesso.");
+    return;
+  }
 
   for (const { canal, nivel } of canais) {
     checkinRepo.registrarLembrete({ canalId: canal.id, nomeCanal: canal.name, nivel, semana });
@@ -41,7 +47,11 @@ export async function jobResumo(client: Client<true>): Promise<void> {
     if (realizou) {
       postaram.push({ nomeCanal: canal.name, nivel, semanasSemCheckin: 0 });
     } else {
-      const semanas = checkinRepo.semanasConsecutivasSemCheckin(canal.id, semana);
+      const semanas = checkinRepo.semanasConsecutivasSemCheckin(
+        canal.id,
+        semana,
+        semanasIsentas,
+      );
       naoPostaram.push({
         nomeCanal: canal.name,
         nivel,

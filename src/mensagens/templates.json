@@ -42,7 +42,7 @@
   "cmd_ajuda": {
     "categoria": "comando",
     "descricao": "Conteúdo do comando /ajuda — lista todos os comandos disponíveis",
-    "texto": "🐕 **Comandos do cutuCÃO**\n\n**Para todos:**\n`/template` — Exibe o template de check-in para copiar e colar\n`/ajuda` — Exibe esta lista de comandos\n\n**Só pro orientador:**\n`/status` — Mostra quem postou e quem não postou o check-in esta semana\n`/canais` — Lista todos os canais monitorados, agrupados por categoria e nível\n`/resumo #canal` — Histórico de check-ins de um canal (últimas semanas configuráveis)\n`/uso` — Estatísticas de uso do banco de dados\n`/exportar escopo` — Exporta check-ins em JSON por DM. Escopos: tudo, canal, nivel, periodo\n`/limpar escopo` — Remove registros com confirmação. Escopos: tudo, canal, canais, nivel\n`/teste-lembrete` — Dispara manualmente o job de lembrete de check-in\n`/teste-boas-vindas` — Simula a mensagem de boas-vindas no canal de entrada"
+    "texto": "🐕 **Comandos do cutuCÃO**\n\n**Para todos:**\n`/template` — Exibe o template de check-in para copiar e colar\n`/ajuda` — Exibe esta lista de comandos\n\n**Só pro orientador:**\n`/status` — Mostra quem postou e quem não postou o check-in esta semana\n`/canais` — Lista todos os canais monitorados, agrupados por categoria e nível\n`/resumo #canal` — Histórico de check-ins de um canal (últimas semanas configuráveis)\n`/recesso` — Pausa a cobrança de check-ins por um período: iniciar, status, encerrar, cancelar\n`/uso` — Estatísticas de uso do banco de dados\n`/exportar escopo` — Exporta check-ins em JSON por DM. Escopos: tudo, canal, nivel, periodo\n`/limpar escopo` — Remove registros com confirmação. Escopos: tudo, canal, canais, nivel\n`/teste-lembrete` — Dispara manualmente o job de lembrete de check-in\n`/teste-boas-vindas` — Simula a mensagem de boas-vindas no canal de entrada"
   },
   "cmd_status_sem_dados": {
     "categoria": "comando",
@@ -193,5 +193,120 @@
     "categoria": "erro",
     "descricao": "Resposta quando alguém que não é o orientador tenta usar um botão de confirmação",
     "texto": "🐕 Esses botões são só pro orientador!"
+  },
+  "recesso_inicio": {
+    "categoria": "recesso",
+    "descricao": "Enviado em cada canal de orientação quando um recesso começa",
+    "texto": "🏖️ **Au au! Entramos em recesso!**\n\nDe **{{inicio}}** a **{{fim}}** não haverá lembretes nem cobrança de check-in. Aproveite para descansar!\n\nOs check-ins voltam na semana de **{{retomada}}**. Se precisar de algo, este canal continua aberto."
+  },
+  "recesso_fim": {
+    "categoria": "recesso",
+    "descricao": "Enviado em cada canal de orientação quando um recesso termina",
+    "texto": "🐕 **Au au! O recesso acabou!**\n\nBom retorno! Os lembretes e check-ins semanais voltam ao normal na semana de **{{retomada}}**."
+  },
+  "cmd_recesso_agendado": {
+    "categoria": "comando",
+    "descricao": "Resposta do /recesso iniciar quando o recesso começa em uma data futura",
+    "texto": "🐕 Recesso **#{{id}}** agendado: de **{{inicio}}** a **{{fim}}**.\nOs canais de orientação serão avisados no dia do início e no dia seguinte ao fim, a partir das 08:00. Os check-ins voltam na semana de **{{retomada}}**."
+  },
+  "cmd_recesso_iniciado": {
+    "categoria": "comando",
+    "descricao": "Resposta do /recesso iniciar quando o recesso começa hoje",
+    "texto": "🐕 Recesso **#{{id}}** iniciado: de **{{inicio}}** a **{{fim}}**. Os check-ins voltam na semana de **{{retomada}}**."
+  },
+  "cmd_recesso_encerrado": {
+    "categoria": "comando",
+    "descricao": "Resposta do /recesso encerrar",
+    "texto": "🐕 Recesso **#{{id}}** encerrado hoje. Os check-ins voltam na semana de **{{retomada}}**."
+  },
+  "cmd_recesso_cancelado": {
+    "categoria": "comando",
+    "descricao": "Resposta do /recesso cancelar",
+    "texto": "🐕 Recesso **#{{id}}** ({{inicio}} a {{fim}}) cancelado. Nenhum canal foi avisado."
+  },
+  "cmd_recesso_avisos_enviados": {
+    "categoria": "comando",
+    "descricao": "Total de avisos enviados após iniciar ou encerrar um recesso",
+    "texto": "📣 Avisos enviados: **{{enviados}}**."
+  },
+  "cmd_recesso_avisos_pendentes": {
+    "categoria": "comando",
+    "descricao": "Exibido quando sobraram canais para os próximos ciclos de envio",
+    "texto": "⏳ Faltam **{{pendentes}}** canal(is). Vou tentar de novo a cada 10 minutos, entre 08:00 e 21:00."
+  },
+  "cmd_recesso_status_ativo": {
+    "categoria": "comando",
+    "descricao": "Seção do /recesso status com o recesso em andamento",
+    "texto": "🏖️ **Em recesso** (#{{id}}): de **{{inicio}}** a **{{fim}}**. Os check-ins voltam na semana de **{{retomada}}**."
+  },
+  "cmd_recesso_status_agendados": {
+    "categoria": "comando",
+    "descricao": "Seção do /recesso status com os recessos agendados",
+    "texto": "📅 **Agendados:**\n{{linhas}}"
+  },
+  "cmd_recesso_status_linha": {
+    "categoria": "comando",
+    "descricao": "Linha de um recesso agendado no /recesso status",
+    "texto": "- #{{id}}: de {{inicio}} a {{fim}}"
+  },
+  "cmd_recesso_status_vazio": {
+    "categoria": "comando",
+    "descricao": "Resposta do /recesso status sem recesso ativo ou agendado",
+    "texto": "🐕 Nenhum recesso em andamento ou agendado."
+  },
+  "cmd_recesso_sem_ativo": {
+    "categoria": "erro",
+    "descricao": "Resposta do /recesso encerrar sem recesso em andamento",
+    "texto": "🐕 Não há recesso em andamento. Para desistir de um recesso agendado, use `/recesso cancelar`."
+  },
+  "cmd_recesso_sem_agendado": {
+    "categoria": "erro",
+    "descricao": "Resposta do /recesso cancelar sem recesso agendado",
+    "texto": "🐕 Não há recesso agendado. Para terminar o recesso atual antes do prazo, use `/recesso encerrar`."
+  },
+  "cmd_recesso_cancelar_escolha": {
+    "categoria": "comando",
+    "descricao": "Resposta do /recesso cancelar quando há mais de um recesso agendado",
+    "texto": "🐕 Há mais de um recesso agendado. Informe o número em `/recesso cancelar id`."
+  },
+  "cmd_recesso_id_nao_encontrado": {
+    "categoria": "erro",
+    "descricao": "Resposta do /recesso cancelar com número inexistente",
+    "texto": "🐕 Não encontrei um recesso agendado com o número **#{{id}}**. Veja a lista em `/recesso status`."
+  },
+  "cmd_recesso_erro_data_invalida": {
+    "categoria": "erro",
+    "descricao": "Data em formato inválido ou inexistente no /recesso iniciar",
+    "texto": "🐕 Data inválida. Use o formato **DD/MM/AAAA**, por exemplo `21/12/2026`."
+  },
+  "cmd_recesso_erro_inicio_passado": {
+    "categoria": "erro",
+    "descricao": "Data de início anterior a hoje no /recesso iniciar",
+    "texto": "🐕 O recesso não pode começar em uma data que já passou."
+  },
+  "cmd_recesso_erro_ordem_invertida": {
+    "categoria": "erro",
+    "descricao": "Fim anterior ao início no /recesso iniciar",
+    "texto": "🐕 O fim do recesso não pode ser antes do início."
+  },
+  "cmd_recesso_erro_muito_longo": {
+    "categoria": "erro",
+    "descricao": "Período acima do limite no /recesso iniciar",
+    "texto": "🐕 O recesso pode durar no máximo **{{max}} dias**. Confira o ano das datas."
+  },
+  "cmd_recesso_erro_sobreposto": {
+    "categoria": "erro",
+    "descricao": "Período que coincide com outro recesso no /recesso iniciar",
+    "texto": "🐕 Esse período coincide com o recesso **#{{id}}** ({{inicio}} a {{fim}}). Encerre ou cancele esse recesso antes."
+  },
+  "cmd_status_recesso": {
+    "categoria": "comando",
+    "descricao": "Resposta do /status em uma semana de recesso",
+    "texto": "🏖️ **Semana de recesso: {{inicio}} a {{fim}}**\n\nNinguém está sendo cobrado nesta semana.\n\n✅ Postaram mesmo assim:\n{{linhas_postaram}}"
+  },
+  "cmd_teste_lembrete_recesso": {
+    "categoria": "comando",
+    "descricao": "Resposta do /teste-lembrete em uma semana de recesso",
+    "texto": "🏖️ Estamos em semana de recesso, então nenhum lembrete foi enviado."
   }
 }

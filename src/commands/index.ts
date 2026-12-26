@@ -3,6 +3,7 @@ import { ajudaCommand } from "./ajuda";
 import { canaisCommand } from "./canais";
 import { exportarCommand } from "./exportar";
 import { limparCommand } from "./limpar";
+import { recessoCommand } from "./recesso";
 import { resumoCommand } from "./resumo";
 import { statusCommand } from "./status";
 import { templateCommand } from "./template";
@@ -15,6 +16,7 @@ const todos: SlashCommand[] = [
   canaisCommand,
   exportarCommand,
   limparCommand,
+  recessoCommand,
   resumoCommand,
   statusCommand,
   templateCommand,
