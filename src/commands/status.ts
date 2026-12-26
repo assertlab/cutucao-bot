@@ -1,8 +1,9 @@
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
 import { config } from "../config";
 import { mensagens } from "../mensagens";
-import { checkinRepo } from "../repositories";
-import { mensagemStatus } from "../utils/formatters";
+import { checkinRepo, recessoRepo } from "../repositories";
+import { mensagemStatus, mensagemStatusRecesso } from "../utils/formatters";
+import { hojeIso } from "../utils/recesso";
 import { currentIsoWeek, formatWeekRange } from "../utils/semana";
 import { SlashCommand } from "./types";
 
@@ -15,6 +16,17 @@ export const statusCommand: SlashCommand = {
     const semana = currentIsoWeek(config.timezone);
     const registros = checkinRepo.listarStatusSemana(semana);
     const { inicio, fim } = formatWeekRange(semana);
+
+    if (recessoRepo.semanasIsentas(hojeIso(config.timezone)).has(semana)) {
+      await interaction.reply({
+        content: mensagemStatusRecesso(
+          semana,
+          registros.filter((r) => r.checkinRealizado === 1),
+        ),
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
 
     if (registros.length === 0) {
       await interaction.reply({

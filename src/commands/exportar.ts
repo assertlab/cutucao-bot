@@ -15,6 +15,7 @@ import { mensagens } from "../mensagens";
 import {
   type CheckinFilter,
   checkinRepo,
+  recessoRepo,
 } from "../repositories";
 import { isCanalOrientacao } from "../utils/canais";
 import { formatBytes } from "../utils/formatBytes";
@@ -24,6 +25,7 @@ import {
   semanaDeMesesAtras,
 } from "../utils/exportacao";
 import { log, maskId } from "../utils/log";
+import { hojeIso } from "../utils/recesso";
 import { displayNameFromChannel } from "../utils/validacao";
 import { SlashCommand } from "./types";
 
@@ -147,6 +149,7 @@ export async function executarExportacaoPorDM(
     rows,
     repo: checkinRepo,
     timezone: config.timezone,
+    semanasIsentas: recessoRepo.semanasIsentas(hojeIso(config.timezone)),
   });
   const buffer = Buffer.from(JSON.stringify(json, null, 2), "utf-8");
   const tamanho = formatBytes(buffer.byteLength);

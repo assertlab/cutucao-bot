@@ -114,6 +114,7 @@ Dúvidas? É só perguntar no #café!
 | `/ajuda`            | Exibe lista de comandos disponíveis                           | Todos          |
 | `/status`           | Mostra o status de check-in da semana (quem postou, quem não) | Orientador     |
 | `/resumo #canal`    | Mostra o histórico de check-ins do canal (semanas configuráveis) | Orientador  |
+| `/recesso`          | Pausa a cobrança por um período (iniciar, status, encerrar, cancelar)   | Orientador |
 | `/uso`              | Estatísticas do banco (registros, canais, tamanho, breakdown por nível) | Orientador |
 | `/exportar`         | Exporta registros em JSON (DM, filtros: canal/nível/período/tudo)       | Orientador |
 | `/limpar`           | Remove registros do banco com confirmação obrigatória por botão         | Orientador |
@@ -200,7 +201,12 @@ interface CheckinRecord {
 }
 ```
 
-### 3.3. Persistência
+### 3.3. Recessos
+
+- `recessos`: `id`, `inicio`, `fim` (último dia) e `encerradoEm` (encerramento antecipado), com datas em `YYYY-MM-DD`.
+- `recesso_avisos`: controle de envio por recesso, tipo (`inicio`/`fim`) e canal. Os registros são apagados mais de 7 dias após o fim do recesso.
+
+### 3.4. Persistência
 
 Para manter o bot leve e sem custo:
 
@@ -223,6 +229,7 @@ cutucao-bot/
 │   │   ├── ajuda.ts             # /ajuda
 │   │   ├── status.ts            # /status
 │   │   ├── resumo.ts            # /resumo #canal
+│   │   ├── recesso.ts           # /recesso
 │   │   ├── uso.ts               # /uso
 │   │   ├── exportar.ts          # /exportar
 │   │   ├── limpar.ts            # /limpar (+ limparState.ts)
@@ -238,7 +245,8 @@ cutucao-bot/
 │   │   ├── scheduler.ts         # Setup do node-cron
 │   │   ├── lembrete.ts          # Job de segunda 09:00
 │   │   ├── cobranca.ts          # Job de quarta 09:00
-│   │   └── resumo.ts            # Job de sexta 18:00
+│   │   ├── resumo.ts            # Job de sexta 18:00
+│   │   └── avisosRecesso.ts     # Avisos de início e fim de recesso (a cada 10 min)
 │   ├── repositories/            # Padrão Repository (checkins e configuração)
 │   ├── mensagens/               # Templates de mensagens externalizados (templates.json)
 │   ├── config/                  # Carregamento e validação do config.json
@@ -320,7 +328,21 @@ O bot precisa saber se o aluno "fez o check-in" na semana. A regra é simples:
 6. Log no console: "🐕 Resumo semanal enviado"
 ```
 
-### 5.5. Fluxo de boas-vindas
+### 5.5. Fluxo do recesso
+
+```
+1. Orientador executa /recesso iniciar com as datas de início e fim
+2. A cada 10 minutos (entre 08:00 e 20:59) e ao ligar, o bot verifica avisos pendentes
+3. No início e no dia seguinte ao fim, avisa todos os canais de orientação
+   a. Até 20 mensagens por ciclo; os canais restantes ficam para o ciclo seguinte
+   b. Cada envio é registrado por canal, para não duplicar após reinícios
+4. Lembrete, cobrança e resumo são suspensos nas semanas ISO com algum dia de recesso
+   (a partir do dia em que o recesso começa)
+```
+
+Iniciar um recesso que começa hoje ou encerrá-lo antes do prazo dispara os avisos na hora. Semanas de recesso não aumentam nem zeram a contagem de semanas sem check-in e ficam fora da taxa de adesão. Um check-in espontâneo durante o recesso é registrado normalmente.
+
+### 5.6. Fluxo de boas-vindas
 
 ```
 1. Evento guildMemberAdd dispara

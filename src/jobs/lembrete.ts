@@ -1,10 +1,11 @@
 import { Client } from "discord.js";
 import { config } from "../config";
-import { checkinRepo } from "../repositories";
+import { checkinRepo, recessoRepo } from "../repositories";
 import { alunoIdFromCanal, listarCanaisOrientacao } from "../utils/canais";
 import { mensagemLembrete } from "../utils/formatters";
 import { log, maskChannelName } from "../utils/log";
 import { CircuitBreaker, forEachComRateLimit } from "../utils/rateLimit";
+import { hojeIso } from "../utils/recesso";
 import { currentIsoWeek, formatDateBr } from "../utils/semana";
 
 const breaker = new CircuitBreaker("lembrete");
@@ -22,6 +23,12 @@ export async function jobLembrete(client: Client<true>): Promise<void> {
     return;
   }
 
+  const semana = currentIsoWeek(config.timezone);
+  if (recessoRepo.semanasIsentas(hojeIso(config.timezone)).has(semana)) {
+    log.info("Job lembrete suspenso: semana de recesso.");
+    return;
+  }
+
   const canais = listarCanaisOrientacao(guild);
   if (canais.length === 0) {
     log.info("Nenhum canal de orientação encontrado. Lembrete não enviado.");
@@ -29,7 +36,6 @@ export async function jobLembrete(client: Client<true>): Promise<void> {
     return;
   }
 
-  const semana = currentIsoWeek(config.timezone);
   const dataFormatada = formatDateBr(new Date(), config.timezone);
 
   const enviados = await forEachComRateLimit(

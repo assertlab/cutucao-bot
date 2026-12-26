@@ -26,6 +26,8 @@ O cutuCÃO nasce de uma filosofia simples: **o aluno é dono do próprio progres
 
 **Boas-vindas** — Novos membros recebem automaticamente uma mensagem de boas-vindas com orientações.
 
+**Recesso** — Com `/recesso`, o orientador pausa lembretes, cobranças e resumos por um período. Os canais de orientação são avisados no início e no fim, e as semanas de recesso não contam como inatividade.
+
 **Comandos úteis:**
 
 | Comando           | Descrição                                                          | Acesso     |
@@ -34,6 +36,7 @@ O cutuCÃO nasce de uma filosofia simples: **o aluno é dono do próprio progres
 | `/ajuda`          | Lista todos os comandos                                            | Todos      |
 | `/status`         | Quem postou e quem não postou na semana                            | Orientador |
 | `/resumo #canal`  | Histórico de check-ins das últimas 4 semanas                       | Orientador |
+| `/recesso`        | Pausa a cobrança por um período (iniciar, status, encerrar, cancelar) | Orientador |
 | `/uso`            | Estatísticas do banco (registros, tamanho, breakdown por nível)    | Orientador |
 | `/exportar`       | Exporta registros em JSON com filtros (canal, nível, período, tudo) | Orientador |
 | `/limpar`         | Remove registros com confirmação obrigatória e opção de exportar antes | Orientador |

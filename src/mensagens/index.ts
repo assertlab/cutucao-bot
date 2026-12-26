@@ -4,6 +4,7 @@ export type CategoriaTemplate =
   | "lembrete"
   | "cobranca"
   | "resumo"
+  | "recesso"
   | "boas-vindas"
   | "comando"
   | "erro";

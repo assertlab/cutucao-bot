@@ -127,6 +127,25 @@ describe("montarExportacao", () => {
   });
 });
 
+describe("montarExportacao com recesso", () => {
+  it("marca as semanas de recesso e as deixa fora da taxa de adesão", () => {
+    repo.registrarCheckin({ ...canalA, semana: "2026-W16", dataCheckin: new Date() });
+    repo.registrarLembrete({ ...canalA, semana: "2026-W17" });
+    const json = montarExportacao({
+      filtro: { tipo: "tudo" },
+      filtroLabel: "tudo",
+      rows: repo.exportarRegistros({ tipo: "tudo" }),
+      repo,
+      timezone: "UTC",
+      semanasIsentas: new Set(["2026-W17"]),
+      agora: new Date("2026-04-25T18:00:00Z"),
+    });
+    expect(json.registros.map((r) => r.recesso)).toEqual([false, true]);
+    expect(json.resumo.total_registros_em_recesso).toBe(1);
+    expect(json.resumo.taxa_adesao).toBe("100.0%");
+  });
+});
+
 describe("nomeArquivoExportacao", () => {
   it("produces a valid file name with timestamp", () => {
     const name = nomeArquivoExportacao("tudo", new Date("2026-04-25T18:00:00Z"));
